@@ -4,6 +4,7 @@ import { ref } from 'vue';
 import { createI18n } from 'vue-i18n';
 
 import englishBaseText from './locales/en.json';
+import chineseBaseText from './locales/zh.json';
 import type { BaseTextKey, LocaleMessages, INodeTranslationHeaders } from './types';
 import {
 	deriveMiddleKey,
@@ -16,9 +17,9 @@ export type * from './types';
 
 export const i18nInstance = createI18n({
 	legacy: false,
-	locale: 'en',
+	locale: 'zh',
 	fallbackLocale: 'en',
-	messages: { en: englishBaseText },
+	messages: { en: englishBaseText, zh: chineseBaseText },
 	warnHtmlMessage: false,
 });
 
@@ -405,13 +406,17 @@ export class I18nClass {
 const loadedLanguages: string[] = [];
 
 export function setLanguage(locale: string) {
-	i18nInstance.global.locale.value = locale as 'en';
-	document.querySelector('html')!.setAttribute('lang', locale);
+	// Validate locale is supported
+	const supportedLocales = ['en', 'zh'];
+	const validLocale = supportedLocales.includes(locale) ? locale : 'en';
+
+	i18nInstance.global.locale.value = validLocale as 'en' | 'zh';
+	document.querySelector('html')!.setAttribute('lang', validLocale);
 
 	// Invalidate cached baseText results on locale change
 	i18n.clearCache();
 
-	return locale;
+	return validLocale;
 }
 
 export function loadLanguage(locale: string, messages: LocaleMessages) {
